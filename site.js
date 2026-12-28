@@ -80,8 +80,8 @@ function modal(title,body,kind=''){
 }
 $('#contact').onclick=()=>modal('Get in touch','<p>Alexander Luo · Game &amp; Level Designer</p><a href="mailto:rauhodo@gmail.com">rauhodo@gmail.com '+arrow+'</a>')
 $('#resume').onclick=()=>modal('Resume','<p>Alexander Luo · Game &amp; Level Designer</p><h3>2024 – 2026 · HB Studios / 2K</h3><p>Game Designer · PGA TOUR 2K Series<br>Challenge missions, historical scenarios and quest systems.</p><h3>2020 – 2023 · EA Vancouver</h3><p>Content Designer · FIFA Mobile<br>30+ live events and limited-time modes.</p>'+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn'))
-const previews={"fifa":"https://i.ytimg.com/vi/se4QhpBOKbg/sddefault.jpg","adventurePath":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","nationalMatch":"https://i.ytimg.com/vi/KbSmJq3E4xk/maxres3.jpg"}
-function picture(id){if(previews[id])return '<img alt="" referrerpolicy="no-referrer" src="'+previews[id]+'">';if(id!=='sphere')return '<img alt="" src="media/card-'+id+'.webp'+(id==='golf'||id==='cat'?'?v=game1':'')+'">';return '<img alt="" src="media/'+id+(id==='sphere'?'.svg':'.webp')+'">'}
+const previews={"fifa":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-main-chapter.jpg","adventurePath":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","nationalMatch":"https://i.ytimg.com/vi/KbSmJq3E4xk/maxres3.jpg"}
+function picture(id){if(previews[id])return '<img alt="" referrerpolicy="no-referrer" src="'+previews[id]+'">';if(id!=='sphere')return '<img alt="" src="media/card-'+id+'.webp'+(id==='cat'?'?v=fire1':id==='golf'?'?v=game1':'')+'">';return '<img alt="" src="media/'+id+(id==='sphere'?'.svg':'.webp')+'">'}
 if(home){
  const script=document.createElement('script');script.src='terrain.js';document.body.append(script)
  projects.forEach(([name,role,media,url],i)=>{
@@ -90,8 +90,13 @@ if(home){
   card.href=url
   if(id==='sphere'){card.rel='noopener noreferrer';card.target='_blank'}
   card.className='card '+id
-  const clip=id==='px135'?'<video muted loop playsinline preload="none" src="media/plexus.mp4"></video>':id==='cat'?'<video muted loop playsinline preload="none" src="media/run20.mp4"></video>':''
+  const clip=id==='px135'?'<video muted loop playsinline preload="none" src="media/plexus.mp4"></video>':id==='cat'?'<video muted loop playsinline preload="none" src="media/cat-fire.mp4"></video>':''
   card.innerHTML='<div class="visual">'+picture(id)+clip+'</div><div class="caption"><strong>'+name+'</strong><small>'+role+'</small></div>'+arrow
+  if(id==='fifa'){
+    const cover=card.querySelector('img')
+    cover.onerror=()=>{cover.onerror=null;cover.src=previews.adventurePath}
+    if(cover.complete&&!cover.naturalWidth)cover.onerror()
+  }
   $('.wall').append(card)
   let timer,playing=false
   const v=card.querySelector('video'), ids=media.split(' ')
