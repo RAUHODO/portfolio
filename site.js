@@ -1,0 +1,131 @@
+const $=s=>document.querySelector(s)
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const home=!!$('.wall')
+const arrow='<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>'
+const external=(url,name)=>'<a rel="noopener noreferrer" target="_blank" href="'+url+'">'+name+arrow+'</a>'
+const projects=[
+ [
+  "PGA TOUR 2K25",
+  "Challenge & Quest Design",
+  "golf tour course",
+  "pga.html"
+ ],
+ [
+  "FIFA Mobile",
+  "Live Event Design",
+  "rhythm flags chain",
+  "fifa.html"
+ ],
+ [
+  "Catacomb",
+  "Level Design & Scripting",
+  "cat",
+  "catacomb.html"
+ ],
+ [
+  "Plexus",
+  "Level Design & Blueprints",
+  "px135",
+  "plexus.html"
+ ],
+ [
+  "The Church",
+  "Mission & Level Design",
+  "church aisle altar",
+  "church.html"
+ ],
+ [
+  "MoSphere",
+  "Systems & Interface Design",
+  "sphere",
+  "https://rauhodo.github.io/MoSphere-Demo/"
+ ]
+]
+$('header').innerHTML=`<a class="logo" href="index.html" aria-label="Alexander Luo home"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor"><path d="M21 6A27 27 0 1 0 43 6M14 15Q1 31 14 48M50 15Q63 31 50 48" stroke-width=".9"/><path fill="currentColor" stroke="none" d="M9 46L15 44 29 10 42 44 46 46H31L35 44 31 34H21L17 44 22 46ZM22 31H30L26 20ZM36 10H48L44 12V39H52L56 32 54 41H40V12ZM32 0L34 5 32 10 30 5ZM32 51L35 56 32 64 29 56Z" fill-rule="evenodd"/></svg></a>
+<nav><a class="active" href="${home?'#work':'index.html#work'}">Work</a><button id="resume">Resume</button>${external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn')}<button id="contact">Contact ${arrow}</button></nav>`
+$('footer').innerHTML='<span>© 2026 Alexander Luo</span><button id="top">Back to top '+arrow+'</button>'
+if(home||document.body.classList.contains('case-fifa'))$('footer').insertAdjacentHTML('beforeend','<small class="notice">This website is not endorsed by or affiliated with EA or its licensors.</small>')
+if(home){
+ const nav=$('header nav')
+ nav.setAttribute('aria-label','Map navigation')
+ $('.atlas').append(nav)
+ ;['village','chapel','watch','keep'].forEach((id,i)=>{
+   const node=nav.children[i]
+   node.className='node '+id
+   const label=document.createElement('span')
+   label.textContent=node.textContent.trim()
+   node.replaceChildren(label)
+ })
+ $('footer').prepend($('.logo'))
+ $('header').remove()
+ // A full-height grid has no scroll distance to signal the jump.
+ $('.village').addEventListener('click',()=>{
+  if(motion.matches)return
+  const work=$('#work')
+  work.classList.remove('arriving')
+  void work.offsetWidth
+  work.classList.add('arriving')
+ })
+}
+$('#top').onclick=()=>scrollTo({top:0,behavior:motion.matches?'instant':'smooth'})
+document.body.insertAdjacentHTML('beforeend','<dialog aria-labelledby="modalTitle"><button class="close" aria-label="Close">×</button><div id="inside"></div></dialog>')
+const dialog=$('dialog')
+$('.close').onclick=()=>dialog.close()
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+function modal(title,body,kind=''){
+ dialog.className=kind
+ $('#inside').innerHTML='<h2 id="modalTitle">'+title+'</h2>'+body
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+$('#contact').onclick=()=>modal('Get in touch','<p>Alexander Luo · Game &amp; Level Designer</p><a href="mailto:rauhodo@gmail.com">rauhodo@gmail.com '+arrow+'</a>')
+$('#resume').onclick=()=>modal('Resume','<p>Alexander Luo · Game &amp; Level Designer</p><h3>2024 – 2026 · HB Studios / 2K</h3><p>Game Designer · PGA TOUR 2K Series<br>Challenge missions, historical scenarios and quest systems.</p><h3>2020 – 2023 · EA Vancouver</h3><p>Content Designer · FIFA Mobile<br>30+ live events and limited-time modes.</p>'+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn'))
+function picture(id){if(id!=='sphere')return '<img alt="" src="media/card-'+id+'.webp">';return '<img alt="" src="media/'+id+(id==='sphere'?'.svg':'.webp')+'">'}
+if(home){
+ const script=document.createElement('script');script.src='terrain.js';document.body.append(script)
+ projects.forEach(([name,role,media,url],i)=>{
+  const id=media.split(' ')[0]
+  const card=document.createElement('a')
+  card.href=url
+  if(id==='sphere'){card.rel='noopener noreferrer';card.target='_blank'}
+  card.className='card '+id
+  const clip=id==='px135'?'<video muted loop playsinline preload="none" src="media/plexus.mp4"></video>':id==='cat'?'<video muted loop playsinline preload="none" src="media/run20.mp4"></video>':''
+  card.innerHTML='<div class="visual">'+picture(id)+clip+'</div><div class="caption"><strong>'+name+'</strong><small>'+role+'</small></div>'+arrow
+  $('.wall').append(card)
+  let timer,playing=false
+  const v=card.querySelector('video'), ids=media.split(' ')
+  function play(){
+    if(playing||motion.matches||$('.rows')||dialog.open)return
+    playing=true;card.classList.add('playing')
+    if(v){v.muted=true;v.play().then(()=>{if(playing)v.classList.add('ready')}).catch(()=>{})}
+    else if(ids.length>1){
+      if(!card.querySelector('.extra'))ids.slice(1).forEach(key=>{const img=new Image();img.className='extra';img.alt='';img.src='media/'+key+'.webp';$('.'+id+' .visual').append(img)})
+      let n=0;const imgs=card.querySelectorAll('.extra')
+      const cycle=()=>{n=(n+1)%ids.length;imgs.forEach((im,j)=>im.classList.toggle('shown',j===n-1))}
+      timer=setInterval(cycle,1550)
+    }
+  }
+  function stop(){playing=false;clearInterval(timer);card.classList.remove('playing');card.querySelectorAll('.shown').forEach(el=>el.classList.remove('shown'));if(v){v.pause();v.classList.remove('ready')}}
+  card.onpointerenter=e=>{if(e.pointerType==='mouse')play()}
+  card.onpointerleave=stop;card.onblur=stop
+  card.onfocus=()=>{if(card.matches(':focus-visible'))play()}
+  if(matchMedia('(hover:none)').matches){
+    function setCenter(){
+      const r=card.getBoundingClientRect()
+      const active=r.top<=innerHeight/2 && r.bottom>innerHeight/2
+      if(active===card.classList.contains('in-view'))return
+      card.classList.toggle('in-view',active)
+      if(active)play();else stop()
+    }
+    window.addEventListener('scroll',setCenter,{passive:true})
+    window.addEventListener('resize',setCenter)
+    new ResizeObserver(setCenter).observe(card)
+  }
+  motion.addEventListener('change',stop)
+ })
+ for(const id of ['grid','list'])$('#'+id).onclick=()=>{
+  $('.wall').classList.toggle('rows',id==='list')
+  $('#grid').setAttribute('aria-pressed',id==='grid')
+  $('#list').setAttribute('aria-pressed',id==='list')
+ }
+}
