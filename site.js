@@ -13,7 +13,7 @@ const projects=[
  [
   "FIFA Mobile",
   "Live Event Design",
-  "rhythm flags chain",
+  "fifa neonMatch nationalMatch",
   "fifa.html"
  ],
  [
@@ -80,7 +80,8 @@ function modal(title,body,kind=''){
 }
 $('#contact').onclick=()=>modal('Get in touch','<p>Alexander Luo · Game &amp; Level Designer</p><a href="mailto:rauhodo@gmail.com">rauhodo@gmail.com '+arrow+'</a>')
 $('#resume').onclick=()=>modal('Resume','<p>Alexander Luo · Game &amp; Level Designer</p><h3>2024 – 2026 · HB Studios / 2K</h3><p>Game Designer · PGA TOUR 2K Series<br>Challenge missions, historical scenarios and quest systems.</p><h3>2020 – 2023 · EA Vancouver</h3><p>Content Designer · FIFA Mobile<br>30+ live events and limited-time modes.</p>'+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn'))
-function picture(id){if(id!=='sphere')return '<img alt="" src="media/card-'+id+'.webp">';return '<img alt="" src="media/'+id+(id==='sphere'?'.svg':'.webp')+'">'}
+const previews={"fifa":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","neonMatch":"https://i.ytimg.com/vi/PqEIqb_bIBE/maxres3.jpg","nationalMatch":"https://i.ytimg.com/vi/KbSmJq3E4xk/maxres3.jpg"}
+function picture(id){if(previews[id])return '<img alt="" referrerpolicy="no-referrer" src="'+previews[id]+'">';if(id!=='sphere')return '<img alt="" src="media/card-'+id+'.webp">';return '<img alt="" src="media/'+id+(id==='sphere'?'.svg':'.webp')+'">'}
 if(home){
  const script=document.createElement('script');script.src='terrain.js';document.body.append(script)
  projects.forEach(([name,role,media,url],i)=>{
@@ -99,7 +100,7 @@ if(home){
     playing=true;card.classList.add('playing')
     if(v){v.muted=true;v.play().then(()=>{if(playing)v.classList.add('ready')}).catch(()=>{})}
     else if(ids.length>1){
-      if(!card.querySelector('.extra'))ids.slice(1).forEach(key=>{const img=new Image();img.className='extra';img.alt='';img.src='media/'+key+'.webp';$('.'+id+' .visual').append(img)})
+      if(!card.querySelector('.extra'))ids.slice(1).forEach(key=>{const img=new Image();img.className='extra';img.alt='';if(previews[key]){img.referrerPolicy='no-referrer';img.onerror=()=>img.style.visibility='hidden'}img.src=previews[key]||'media/'+key+'.webp';$('.'+id+' .visual').append(img)})
       let n=0;const imgs=card.querySelectorAll('.extra')
       const cycle=()=>{n=(n+1)%ids.length;imgs.forEach((im,j)=>im.classList.toggle('shown',j===n-1))}
       timer=setInterval(cycle,1550)
