@@ -13,7 +13,7 @@ const projects=[
  [
   "FIFA Mobile",
   "Live Event Design",
-  "fifa neonMatch nationalMatch",
+  "fifa adventurePath nationalMatch",
   "fifa.html"
  ],
  [
@@ -80,7 +80,7 @@ function modal(title,body,kind=''){
 }
 $('#contact').onclick=()=>modal('Get in touch','<p>Alexander Luo · Game &amp; Level Designer</p><a href="mailto:rauhodo@gmail.com">rauhodo@gmail.com '+arrow+'</a>')
 $('#resume').onclick=()=>modal('Resume','<p>Alexander Luo · Game &amp; Level Designer</p><h3>2024 – 2026 · HB Studios / 2K</h3><p>Game Designer · PGA TOUR 2K Series<br>Challenge missions, historical scenarios and quest systems.</p><h3>2020 – 2023 · EA Vancouver</h3><p>Content Designer · FIFA Mobile<br>30+ live events and limited-time modes.</p>'+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn'))
-const previews={"fifa":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","neonMatch":"https://i.ytimg.com/vi/PqEIqb_bIBE/maxres3.jpg","nationalMatch":"https://i.ytimg.com/vi/KbSmJq3E4xk/maxres3.jpg"}
+const previews={"fifa":"https://i.ytimg.com/vi/PqEIqb_bIBE/maxres2.jpg","adventurePath":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","nationalMatch":"https://i.ytimg.com/vi/KbSmJq3E4xk/maxres3.jpg"}
 function picture(id){if(previews[id])return '<img alt="" referrerpolicy="no-referrer" src="'+previews[id]+'">';if(id!=='sphere')return '<img alt="" src="media/card-'+id+'.webp">';return '<img alt="" src="media/'+id+(id==='sphere'?'.svg':'.webp')+'">'}
 if(home){
  const script=document.createElement('script');script.src='terrain.js';document.body.append(script)
