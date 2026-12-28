@@ -2,9 +2,16 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Game and level design by Alexander Luo. Challenge missions at HB Studios, live events at EA and independent Unreal Engine projects."><link rel="icon" href="mark.svg" type="image/svg+xml"><meta name="theme-color" content="#091218"><title>Alexander Luo — Game &amp; Level Designer</title>
-<link rel="stylesheet" href="style.css"><script defer src="site.js?v=neon2"></script>
+<link rel="stylesheet" href="style.css"><script defer src="site.js?v=game1"></script>
 <link rel="stylesheet" href="ink.css"><style>
-.fifa .visual img:first-child{object-position:50% 47%;transform:scale(1.78) translateY(-5%)}
+.fifa .visual{container-type:size}
+.fifa .visual img:first-child{inset:50% 0 auto auto;width:190%;width:max(190%,320cqh);height:auto;max-width:none;transform:translateY(-65.5%)}
+@container (max-aspect-ratio: 17/10){.fifa .visual img:first-child{width:max(229%,320cqh);transform:translateY(-66%)}}
+.wall:not(.rows) .golf img:first-child{object-position:43% 98%}
+.wall:not(.rows) .cat img:first-child{object-position:47% 46%}
+@media(max-width:959px){.wall:not(.rows) .cat img:first-child{transform:scale(1.18)}}
+.wall:not(.rows) :is(.golf,.cat,.fifa) .visual:after{background:linear-gradient(to top,#031019fa,#061420da 14%,#07152118 53%,transparent 76%),linear-gradient(35deg,#041622cc,transparent 50%)}
+.wall :is(.golf,.cat,.fifa){--sat:.76}
 </style></head><body>
 <header></header>
 <main>
