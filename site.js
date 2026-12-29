@@ -23,16 +23,16 @@ const projects=[
   "catacomb.html"
  ],
  [
-  "Plexus",
-  "Level Design & Blueprints",
-  "px135",
-  "plexus.html"
- ],
- [
   "The Church",
   "Mission & Level Design",
   "church",
   "church.html"
+ ],
+ [
+  "Plexus",
+  "Level Design & Blueprints",
+  "px135",
+  "plexus.html"
  ],
  [
   "MoSphere AI",
