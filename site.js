@@ -90,7 +90,7 @@ if(home){
   card.href=url
   if(id==='sphere'){card.rel='noopener noreferrer';card.target='_blank'}
   card.className='card '+id
-  const clip=id==='px135'?'<video muted loop playsinline preload="none" src="media/plexus.mp4"></video>':id==='cat'?'<video muted loop playsinline preload="none" src="media/cat-fire.mp4"></video>':''
+  const clip=id==='px135'?'<video muted loop playsinline preload="none" src="media/plexus.mp4"></video>':id==='cat'?'<video muted loop playsinline preload="none" src="media/run20.mp4"></video>':''
   card.innerHTML='<div class="visual">'+picture(id)+clip+'</div><div class="caption"><strong>'+name+'</strong><small>'+role+'</small></div>'+arrow
   if(id==='fifa'){
     const cover=card.querySelector('img')
