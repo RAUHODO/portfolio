@@ -31,6 +31,19 @@ function enhance(img){
  img.addEventListener('load',size);if(img.complete)size()
 }
 all('.slide>img').forEach(enhance)
+function zoomAtPoint(media,e){
+ if(media.classList.contains('full')){media.classList.remove('full');return}
+ if(!media.naturalWidth)return
+ const box=media.getBoundingClientRect(),pane=media.parentElement
+ const scale=Math.min(box.width/media.naturalWidth,box.height/media.naturalHeight)
+ // Account for the letterboxing from object-fit: contain.
+ const x=.5+(e.clientX-box.left-box.width/2)/(media.naturalWidth*scale)
+ const y=.5+(e.clientY-box.top-box.height/2)/(media.naturalHeight*scale)
+ media.style.setProperty('--intrinsic',media.naturalWidth+'px')
+ media.classList.add('full')
+ pane.scrollLeft=x*media.clientWidth-pane.clientWidth/2
+ pane.scrollTop=y*media.clientHeight-pane.clientHeight/2
+}
 function swipe(surface,step){
  let start
  surface.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
@@ -43,10 +56,24 @@ function swipe(surface,step){
 }
 for(const album of all('.album')){
  const slides=all('.slide',album),dots=all('.dots button',album),len=slides.length
+ const credit=album.querySelector('.credit')
  let index=0
+ for(const [i,slide] of slides.entries()){
+  const ring=slide.querySelector('img[src*="orq1ndOuNBQ"],img[src$="pga-rings.webp"]')
+  if(!ring)continue
+  const updateRing=()=>{
+   slide.dataset.credit='Image · 2K'
+   if(credit&&index===i)credit.textContent=slide.dataset.credit
+   slide.querySelector('.zoom').setAttribute('aria-label','Enlarge — '+ring.alt)
+   dots[i].setAttribute('aria-label',ring.alt)
+  }
+  if(ring.src.endsWith('pga-rings.webp'))updateRing()
+  else ring.addEventListener('ringfallback',updateRing,{once:true})
+ }
  function go(i){
   index=(len+i)%len
   slides.forEach((s,k)=>{s.hidden=k!==index;dots[k].setAttribute('aria-pressed',k===index)})
+  if(credit)credit.textContent=slides[index].dataset.credit||''
   syncPage()
  }
  const step=d=>go(index+d)
@@ -58,14 +85,18 @@ for(const album of all('.album')){
  function show(){
   const src=slides[index].querySelector('img,video')
   const label=src.alt||src.getAttribute('aria-label')
-  const media=src.cloneNode();const oldFocus=document.activeElement
+  const media=src.cloneNode()
   if(media.tagName==='VIDEO'){media.controls=true;media.muted=true;media.preload='metadata';media.autoplay=!motion.matches}
   else{
-   media.loading='eager'
-   media.onclick=()=>{
-    media.style.setProperty('--intrinsic',media.naturalWidth+'px')
-    media.classList.toggle('full')
+   media.removeAttribute('onerror')
+   media.onerror=()=>{
+    if(src.hidden||!src.complete){dialog.close();return}
+    media.onerror=null
+    if(media.src!==src.src){media.src=src.src;$('#modalTitle').textContent=src.alt}
+    else dialog.close()
    }
+   media.loading='eager'
+   media.onclick=e=>zoomAtPoint(media,e)
   }
   modal(label,'<div class="enlarged"></div><div class="pager"><button aria-label="Previous image">←</button><span aria-live="polite">'+(index+1)+' / '+len+'</span><button aria-label="Next image">→</button></div>','lightbox')
   $('.enlarged').append(media)
@@ -78,7 +109,10 @@ for(const album of all('.album')){
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}
   }
  }
- all('.zoom',album).forEach(b=>b.onclick=show)
+ all('.zoom',album).forEach(b=>b.onclick=()=>{
+  dialog.addEventListener('close',()=>slides[index].querySelector('.zoom')?.focus({preventScroll:true}),{once:true})
+  show()
+ })
 }
 if($('.screen')){
  const root=$('.lead'),button=$('.screen'),v=root.querySelector('video')
