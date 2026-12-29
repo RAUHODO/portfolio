@@ -81,7 +81,7 @@ function modal(title,body,kind=''){
 $('#contact').onclick=()=>modal('Get in touch','<p>Alexander Luo · Game &amp; Level Designer</p><a href="mailto:rauhodo@gmail.com">rauhodo@gmail.com '+arrow+'</a>')
 $('#resume').onclick=()=>modal('Resume','<p>Alexander Luo · Game &amp; Level Designer</p><h3>2024 – 2026 · HB Studios / 2K</h3><p>Game Designer · PGA TOUR 2K Series<br>Challenge missions, historical scenarios and quest systems.</p><h3>2020 – 2023 · EA Vancouver</h3><p>Content Designer · FIFA Mobile<br>30+ live events and limited-time modes.</p>'+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn'))
 const previews={"fifa":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-main-chapter.jpg","adventurePath":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","nationalMatch":"https://i.ytimg.com/vi/KbSmJq3E4xk/maxres3.jpg"}
-function picture(id){if(previews[id])return '<img alt="" referrerpolicy="no-referrer" src="'+previews[id]+'">';return '<img alt="" src="media/card-'+id+'.webp'+(id==='cat'?'?v=scene1':id==='golf'?'?v=game1':'')+'">'}
+function picture(id){if(previews[id])return '<img alt="" referrerpolicy="no-referrer" src="'+previews[id]+'">';return '<img alt="" src="media/card-'+id+'.webp'+(id==='cat'?'?v=scene1':id==='golf'?'?v=game1':id==='sphere'?'?v=full1':'')+'">'}
 if(home){
  const clips={px135:'media/plexus.mp4',cat:'media/cat-compare-hover.mp4',church:'media/church-hover.mp4'}
  const script=document.createElement('script');script.src='terrain.js';document.body.append(script)
@@ -109,10 +109,10 @@ if(home){
       if(!card.querySelector('.extra'))ids.slice(1).forEach(key=>{const img=new Image();img.className='extra';img.alt='';if(previews[key]){img.referrerPolicy='no-referrer';img.onerror=()=>img.style.visibility='hidden'}img.src=previews[key]||'media/'+key+'.webp';$('.'+id+' .visual').append(img)})
       let n=0;const imgs=card.querySelectorAll('.extra')
       const cycle=()=>{n=(n+1)%ids.length;imgs.forEach((im,j)=>im.classList.toggle('shown',j===n-1))}
-      cycle();timer=setInterval(cycle,1050)
+      cycle();timer=setInterval(()=>{card.classList.add('cycling');cycle()},1550)
     }
   }
-  function stop(){playing=false;clearInterval(timer);card.classList.remove('playing');card.querySelectorAll('.shown').forEach(el=>el.classList.remove('shown'));if(v){v.pause();v.classList.remove('ready')}}
+  function stop(){playing=false;clearInterval(timer);card.classList.remove('playing','cycling');card.querySelectorAll('.shown').forEach(el=>el.classList.remove('shown'));if(v){v.pause();v.classList.remove('ready')}}
   card.onpointerenter=e=>{if(e.pointerType==='mouse')play()}
   card.onpointerleave=stop;card.onblur=stop
   card.onfocus=()=>{if(card.matches(':focus-visible'))play()}
