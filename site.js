@@ -31,7 +31,7 @@ const projects=[
  [
   "The Church",
   "Mission & Level Design",
-  "church aisle altar",
+  "church",
   "church.html"
  ],
  [
@@ -80,7 +80,7 @@ function modal(title,body,kind=''){
 }
 $('#contact').onclick=()=>modal('Get in touch','<p>Alexander Luo · Game &amp; Level Designer</p><a href="mailto:rauhodo@gmail.com">rauhodo@gmail.com '+arrow+'</a>')
 $('#resume').onclick=()=>modal('Resume','<p>Alexander Luo · Game &amp; Level Designer</p><h3>2024 – 2026 · HB Studios / 2K</h3><p>Game Designer · PGA TOUR 2K Series<br>Challenge missions, historical scenarios and quest systems.</p><h3>2020 – 2023 · EA Vancouver</h3><p>Content Designer · FIFA Mobile<br>30+ live events and limited-time modes.</p>'+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn'))
-const previews={"fifa":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-main-chapter.jpg","adventurePath":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","neonPad":"https://i.ytimg.com/vi/mRMk2Al0ges/sddefault.jpg","matchday":"https://www.fifamobileguide.com/wp-content/uploads/2021/07/fifa-mobile-21-national-heroes-matchday.jpg","neonRewards":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-rewards.jpg","golf":"https://i.ytimg.com/vi/orq1ndOuNBQ/maxres3.jpg","pga-rings":"https://i.ytimg.com/vi/orq1ndOuNBQ/maxres2.jpg"}
+const previews={"fifa":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-main-chapter.jpg","adventurePath":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","neonPad":"https://i.ytimg.com/vi/mRMk2Al0ges/sddefault.jpg","matchday":"https://www.fifamobileguide.com/wp-content/uploads/2021/07/fifa-mobile-21-national-heroes-matchday.jpg","neonRewards":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-rewards.jpg","church":"media/vigil-hero.webp","golf":"https://i.ytimg.com/vi/orq1ndOuNBQ/maxres3.jpg","pga-rings":"https://i.ytimg.com/vi/orq1ndOuNBQ/maxres2.jpg"}
 function picture(id){if(previews[id])return '<img alt="" referrerpolicy="no-referrer" src="'+previews[id]+'">';return '<img alt="" src="media/card-'+id+'.webp'+(id==='cat'?'?v=split1':id==='sphere'?'?v=stocks1':'')+'">'}
 if(home){
  const clips={px135:'media/plexus.mp4',cat:'media/cat-compare-hover.mp4',church:'media/church-hover.mp4'}
