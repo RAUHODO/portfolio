@@ -14,6 +14,20 @@
 .case-church .links h2{font-size:clamp(26px,2.45vw,38px)}
 .case-church .tabs{position:static;transform:none}
 .hall-views{border-bottom:1px solid var(--edge);padding-bottom:28px;color:#c2d1d4;font-size:clamp(14px,1.1vw,17px);line-height:1.6}
+.hall-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:12px}
+.hall-tools select{font:inherit;font-weight:600;color:var(--lime);border:1px solid var(--edge);background:#06151e;border-radius:4px;padding:8px;cursor:pointer}
+.hall-split{position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;border-radius:5px;box-shadow:0 0 0 1px var(--edge);--split:50%}
+.hall-split img,.hall-split input{position:absolute;inset:0;width:100%;height:100%;margin:0;user-select:none}
+.hall-split img:nth-child(2){clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.hall-split input{cursor:ew-resize;opacity:0;touch-action:pan-y;appearance:none;padding:0;border:0}
+.hall-split input::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+.hall-split input::-moz-range-thumb{width:1px;height:100%;border:0}
+.hall-split:focus-within{outline:2px solid var(--lime);outline-offset:3px}
+.split-names{position:absolute;inset:clamp(8px,1.3vw,20px) clamp(8px,1.3vw,20px) auto;display:flex;justify-content:space-between;font-size:clamp(11px,1.12vw,16px);font-weight:600;color:var(--cream)}
+.split-names span{padding:.34em .66em;background:#06151ee6;border-radius:3px}
+.split-line{position:absolute;top:0;bottom:0;left:var(--split);transform:translateX(-50%);width:2px;background:var(--cream);box-shadow:0 0 4px #0009}
+.split-line svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--cream);color:var(--paper);border-radius:50%;box-shadow:0 1px 8px #0008}
+.hall-split:hover svg,.hall-split:focus-within svg{background:var(--lime)}
 .hall-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,22px)}
 .hall-shot{text-align:left;cursor:zoom-in;font-weight:600;color:var(--cream);font-size:clamp(13px,1.08vw,16px)}
 .hall-shot img{display:block;width:100%;height:auto;border-radius:5px;margin-top:7px;box-shadow:0 0 0 1px var(--edge)}
@@ -33,6 +47,52 @@ document.addEventListener('DOMContentLoaded',()=>{
  const film=document.querySelector('.lead video')
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const dialog=document.querySelector('dialog')
+ const mode=document.querySelector('.hall-tools select')
+ const comparisons=Array.from(document.querySelectorAll('.hall-split')).map(split=>{
+  const group=split.parentElement
+  const [right,left]=split.querySelectorAll('img')
+  const [block,ue,woa]=group.querySelectorAll('.hall-shot img')
+  const images={native:left.cloneNode(),block,ue,woa}
+  const range=split.querySelector('input')
+  const [leftName,rightName]=split.querySelectorAll('.split-names span')
+  let minLeft=0,minRight=0
+  function measure(){
+   if(!split.clientWidth)return
+   const inset=leftName.parentElement.offsetLeft+5
+   minLeft=100*(inset+leftName.offsetWidth)/split.clientWidth
+   minRight=100*(inset+rightName.offsetWidth)/split.clientWidth
+   reveal(range.value)
+  }
+  function reveal(value){
+   range.value=value
+   split.style.setProperty('--split',value+'%')
+   range.setAttribute('aria-valuetext',leftName.textContent+' '+value+'%, '+rightName.textContent+' '+(100-value)+'%')
+   leftName.style.visibility=value<minLeft?'hidden':'visible'
+   rightName.style.visibility=100-value<minRight?'hidden':'visible'
+  }
+  new ResizeObserver(measure).observe(split)
+  range.oninput=()=>comparisons.forEach(c=>c.reveal(range.value))
+  function update(){
+   const overview=mode.value==='overview'
+   group.querySelector('.hall-row').hidden=!overview
+   group.querySelector('p').hidden=mode.value==='native-woa'
+   split.hidden=overview
+   if(overview)return
+   const [a,b]=mode.value.split('-')
+   const names={native:'Native materials',block:'Playable blockout',ue:'UE5 · Vigil',woa:a==='native'?'Lighting pass':'HITMAN WOA'}
+   left.src=images[a].src;left.alt=images[a].alt
+   right.src=images[b].src;right.alt=images[b].alt
+   leftName.textContent=names[a];rightName.textContent=names[b]
+   measure()
+   reveal(50)
+  }
+  return {reveal,update}
+ })
+ mode.onchange=()=>{
+  document.querySelector('.hall-tools span').textContent=mode.value==='overview'?'Select to enlarge':'Drag to compare'
+  comparisons.forEach(c=>c.update())
+ }
+ mode.onchange()
  for(const row of document.querySelectorAll('.hall-row')){
   const shots=Array.from(row.querySelectorAll('.hall-shot'))
   shots.forEach((shot,i)=>shot.onclick=()=>{
@@ -80,13 +140,34 @@ document.addEventListener('DOMContentLoaded',()=>{
 <p>I used the blockout to test sightlines to the speaker from the side seats and center aisle. The film shows Vigil, my UE5 art pass on the main hall.</p>
 </div>
 <div class="lead"><video controls playsinline muted loop preload="metadata" poster="media/vigil-hero.webp" src="media/vigil.mp4" aria-label="Vigil — main hall in Unreal Engine 5, 24 seconds"></video></div>
-<div class="links"><h2 id="hall-heading">Main hall comparison</h2><div class="tabs" role="group" aria-label="Main hall views"><button aria-controls="hall-side" aria-pressed="true">Side seats</button><button aria-controls="hall-axis" aria-pressed="false">Center aisle</button></div><a href="https://www.youtube.com/watch?v=Qfy7A1ktyqc" target="_blank" rel="noopener noreferrer">Instructor playthrough<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+<div class="links"><h2 id="hall-heading">Main hall comparison</h2><div class="tabs" role="group" aria-label="Main hall views"><button aria-controls="hall-side" aria-pressed="false">Side seats</button><button aria-controls="hall-axis" aria-pressed="true">Center aisle</button></div><a href="https://www.youtube.com/watch?v=Qfy7A1ktyqc" target="_blank" rel="noopener noreferrer">Instructor playthrough<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
 <div class="hall-views" role="group" aria-labelledby="hall-heading">
-<div class="comp" id="hall-side" >
-<div class="hall-row"><button class="hall-shot" aria-label="Enlarge Playable blockout — Side seats"><span>Playable blockout</span><img width="1920" height="1080" src="media/churchgrey.webp" alt="Playable blockout — Side seats"></button><button class="hall-shot" aria-label="Enlarge UE5 · Vigil — Side seats"><span>UE5 · Vigil</span><img width="1920" height="1080" src="media/side-ue5.webp" alt="UE5 · Vigil — Side seats"></button><button class="hall-shot" aria-label="Enlarge HITMAN WOA · In-game test — Side seats"><span>HITMAN WOA · In-game test</span><img width="1920" height="1080" src="media/side-woa.webp" alt="HITMAN WOA · In-game test — Side seats"></button></div>
-<p>The lectern stays visible over the rows of pews. Camera angles vary between builds.</p></div><div class="comp" id="hall-axis" hidden>
-<div class="hall-row"><button class="hall-shot" aria-label="Enlarge Playable blockout — Center aisle"><span>Playable blockout</span><img width="1920" height="1080" src="media/stage.webp" alt="Playable blockout — Center aisle"></button><button class="hall-shot" aria-label="Enlarge UE5 · Vigil — Center aisle"><span>UE5 · Vigil</span><img width="1920" height="1080" src="media/axis-ue5.webp" alt="UE5 · Vigil — Center aisle"></button><button class="hall-shot" aria-label="Enlarge HITMAN WOA · In-game test — Center aisle"><span>HITMAN WOA · In-game test</span><img width="1920" height="1080" src="media/axis-woa.webp" alt="HITMAN WOA · In-game test — Center aisle"></button></div>
-<p>In Vigil, the red carpet leads to the lectern and the rose window frames the speaker. Camera angles vary between builds.</p></div>
+<div class="hall-tools"><select aria-label="Comparison mode">
+<option value="native-woa">HITMAN lighting</option>
+<option value="block-ue">Blockout vs. UE5</option>
+<option value="ue-woa">UE5 vs. HITMAN</option>
+<option value="block-woa">Blockout vs. HITMAN</option>
+<option value="overview">Three versions</option>
+</select><span>Drag to compare</span></div>
+<div class="comp" id="hall-side" hidden>
+<div class="hall-split">
+<img src="media/side-woa.webp" alt="HITMAN lighting pass — Side seats">
+<img src="media/side-native.webp" alt="HITMAN native materials — Side seats">
+<div class="split-names" aria-hidden="true"><span>Native materials</span><span>Lighting pass</span></div>
+<div class="split-line" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l-6 6 6 6m10-12 6 6-6 6"/></svg></div>
+<input type="range" min="0" max="100" value="50" aria-label="Side seats comparison">
+</div>
+<div class="hall-row" hidden><button class="hall-shot" aria-label="Enlarge Playable blockout — Side seats"><span>Playable blockout</span><img width="1920" height="1080" src="media/churchgrey.webp" alt="Playable blockout — Side seats"></button><button class="hall-shot" aria-label="Enlarge UE5 · Vigil — Side seats"><span>UE5 · Vigil</span><img width="1920" height="1080" src="media/side-ue5.webp" alt="UE5 · Vigil — Side seats"></button><button class="hall-shot" aria-label="Enlarge HITMAN WOA · In-game test — Side seats"><span>HITMAN WOA · In-game test</span><img width="1920" height="1080" src="media/side-woa.webp" alt="HITMAN WOA · In-game test — Side seats"></button></div>
+<p hidden>The lectern stays visible over the rows of pews. Camera angles vary between builds.</p></div><div class="comp" id="hall-axis" >
+<div class="hall-split">
+<img src="media/axis-woa.webp" alt="HITMAN lighting pass — Center aisle">
+<img src="media/axis-native.webp" alt="HITMAN native materials — Center aisle">
+<div class="split-names" aria-hidden="true"><span>Native materials</span><span>Lighting pass</span></div>
+<div class="split-line" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l-6 6 6 6m10-12 6 6-6 6"/></svg></div>
+<input type="range" min="0" max="100" value="50" aria-label="Center aisle comparison">
+</div>
+<div class="hall-row" hidden><button class="hall-shot" aria-label="Enlarge Playable blockout — Center aisle"><span>Playable blockout</span><img width="1920" height="1080" src="media/stage.webp" alt="Playable blockout — Center aisle"></button><button class="hall-shot" aria-label="Enlarge UE5 · Vigil — Center aisle"><span>UE5 · Vigil</span><img width="1920" height="1080" src="media/axis-ue5.webp" alt="UE5 · Vigil — Center aisle"></button><button class="hall-shot" aria-label="Enlarge HITMAN WOA · In-game test — Center aisle"><span>HITMAN WOA · In-game test</span><img width="1920" height="1080" src="media/axis-woa.webp" alt="HITMAN WOA · In-game test — Center aisle"></button></div>
+<p hidden>In Vigil, the red carpet leads to the lectern and the rose window frames the speaker. Camera angles vary between builds.</p></div>
 <p>I rebuilt the main hall in HITMAN World of Assassination using the game’s materials, lighting and candle effects. I verified the scene in-game. The player can’t walk through it yet, and I haven’t ported the mission logic.</p>
 </div>
 <article>
