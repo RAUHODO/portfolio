@@ -31,13 +31,48 @@ function enhance(img){
  img.addEventListener('load',size);if(img.complete)size()
 }
 all('.slide>img').forEach(enhance)
+const entrance=new IntersectionObserver(entries=>{
+ for(const e of entries){
+  if(!e.isIntersecting)continue
+  e.target.classList.add('in-sight')
+  entrance.unobserve(e.target)
+ }
+},{threshold:.12})
+for(const article of all('article'))entrance.observe(article)
+for(const plan of all('.plan-build')){
+ Promise.all(all('img',plan).map(layer=>layer.decode()))
+  .then(()=>plan.classList.add('ready')).catch(()=>{}) // The original plan stays underneath.
+}
+function sketchPages(media,side){
+ const picker=document.createElement('div')
+ picker.className='sheets'
+ picker.setAttribute('role','group')
+ picker.setAttribute('aria-label','Sketch pages')
+ const pages=['both','left','right']
+ function select(page){
+  media.classList.remove('full')
+  media.dataset.sheet=page
+  all('button',picker).forEach((button,i)=>button.setAttribute('aria-pressed',page===pages[i]))
+ }
+ for(const [i,label] of ['Both pages','1F + 3F','2F + 4F'].entries()){
+  const btn=document.createElement('button')
+  btn.textContent=label
+  btn.onclick=()=>select(pages[i])
+  picker.append(btn)
+ }
+ media.parentElement.before(picker)
+ select(side)
+}
 function zoomAtPoint(media,e){
  if(media.classList.contains('full')){media.classList.remove('full');return}
  if(!media.naturalWidth)return
  const box=media.getBoundingClientRect(),pane=media.parentElement
  const scale=Math.min(box.width/media.naturalWidth,box.height/media.naturalHeight)
  // Account for the letterboxing from object-fit: contain.
- const x=.5+(e.clientX-box.left-box.width/2)/(media.naturalWidth*scale)
+ let x=.5+(e.clientX-box.left-box.width/2)/(media.naturalWidth*scale)
+ if(media.dataset.sheet==='left'||media.dataset.sheet==='right'){
+  x=(media.dataset.sheet==='right' ? .5 : 0)+(e.clientX-box.left)/box.width*.5
+ }
  const y=.5+(e.clientY-box.top-box.height/2)/(media.naturalHeight*scale)
  media.style.setProperty('--intrinsic',media.naturalWidth+'px')
  media.classList.add('full')
@@ -57,7 +92,14 @@ function swipe(surface,step){
 for(const album of all('.album')){
  const slides=all('.slide',album),dots=all('.dots button',album),len=slides.length
  const credit=album.querySelector('.credit')
+ const note=album.querySelector('.process-note')
+ function describe(){
+  if(!note)return
+  note.querySelector('b').textContent=[index+1,len].map(n=>String(n).padStart(2,'0')).join(' / ')
+  note.querySelector('span').textContent=dots[index].getAttribute('aria-label')
+ }
  let index=0
+ describe()
  for(const [i,slide] of slides.entries()){
   const ring=slide.querySelector('img[src*="orq1ndOuNBQ"],img[src$="pga-rings.webp"]')
   if(!ring)continue
@@ -71,8 +113,10 @@ for(const album of all('.album')){
   else ring.addEventListener('ringfallback',updateRing,{once:true})
  }
  function go(i){
+  album.dataset.turn=i<index?'back':'next'
   index=(len+i)%len
   slides.forEach((s,k)=>{s.hidden=k!==index;dots[k].setAttribute('aria-pressed',k===index)})
+  describe()
   if(credit)credit.textContent=slides[index].dataset.credit||''
   syncPage()
  }
@@ -82,7 +126,7 @@ for(const album of all('.album')){
  dots.forEach((b,i)=>b.onclick=()=>go(i))
  swipe(album.querySelector('.frames'),step)
  album.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);dots[index].focus({preventScroll:true})}}
- function show(){
+ function show(side='both'){
   const src=slides[index].querySelector('img,video')
   const label=src.alt||src.getAttribute('aria-label')
   const media=src.cloneNode()
@@ -100,6 +144,7 @@ for(const album of all('.album')){
   }
   modal(label,'<div class="enlarged"></div><div class="pager"><button aria-label="Previous image">←</button><span aria-live="polite">'+(index+1)+' / '+len+'</span><button aria-label="Next image">→</button></div>','lightbox')
   $('.enlarged').append(media)
+  if(slides[index].querySelector('.pencil-marks'))sketchPages(media,side)
   function move(d){step(d);show()}
   const buttons=all('.pager button',dialog)
   buttons.forEach((b,i)=>b.onclick=()=>{move(i?1:-1);all('.pager button',dialog)[i].focus()})
@@ -109,9 +154,10 @@ for(const album of all('.album')){
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}
   }
  }
- all('.zoom',album).forEach(b=>b.onclick=()=>{
+ all('.zoom',album).forEach(b=>b.onclick=e=>{
   dialog.addEventListener('close',()=>slides[index].querySelector('.zoom')?.focus({preventScroll:true}),{once:true})
-  show()
+  const box=b.getBoundingClientRect()
+  show(e.detail===0?'both':e.clientX<box.left+box.width/2?'left':'right')
  })
 }
 if($('.screen')){
