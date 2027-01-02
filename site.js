@@ -44,7 +44,7 @@ const projects=[
 ]
 $('header').innerHTML=`<a class="logo" href="index.html" aria-label="Alexander Luo home"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor"><path d="M21 6A27 27 0 1 0 43 6M14 15Q1 31 14 48M50 15Q63 31 50 48" stroke-width=".9"/><path fill="currentColor" stroke="none" d="M9 46L15 44 29 10 42 44 46 46H31L35 44 31 34H21L17 44 22 46ZM22 31H30L26 20ZM36 10H48L44 12V39H52L56 32 54 41H40V12ZM32 0L34 5 32 10 30 5ZM32 51L35 56 32 64 29 56Z" fill-rule="evenodd"/></svg></a>
 <nav><a class="active" href="${home?'#work':'index.html#work'}">Work</a><button id="resume">Resume</button>${external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn')}<button id="contact">Contact ${arrow}</button></nav>`
-$('footer').innerHTML='<span>© 2026 Alexander Luo</span><button id="top">Back to top '+arrow+'</button>'
+$('footer').innerHTML='<span>© '+new Date().getFullYear()+' Alexander Luo</span><button id="top">Back to top '+arrow+'</button>'
 if(home||document.body.classList.contains('case-fifa'))$('footer').insertAdjacentHTML('beforeend','<small class="notice">This website is not endorsed by or affiliated with EA or its licensors.</small>')
 if(home){
  const nav=$('header nav')
@@ -80,7 +80,7 @@ function modal(title,body,kind=''){
  dialog.scrollTop=0
 }
 $('#contact').onclick=()=>modal('Get in touch','<p>Alexander Luo · Game &amp; Level Designer</p><a href="mailto:rauhodo@gmail.com">rauhodo@gmail.com '+arrow+'</a>')
-$('#resume').onclick=()=>modal('Resume','<p>Alexander Luo · Game &amp; Level Designer</p><h3>2024 – 2026 · HB Studios / 2K</h3><p>Game Designer · PGA TOUR 2K Series<br>Challenge missions, historical scenarios and quest systems.</p><h3>2020 – 2023 · EA Vancouver</h3><p>Content Designer · FIFA Mobile<br>30+ live events and limited-time modes.</p>'+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn'))
+$('#resume').onclick=()=>modal('Resume',"<p>Alexander Luo · Game &amp; Level Designer<br>6+ years in the games industry</p><h3>Mar 2024 – Sep 2026 · HB Studios / 2K</h3><p>Game Designer · PGA TOUR 2K Series<br>I designed 75+ challenge missions across the series, recreated moments from Tiger Woods’ career and built the quest framework for PGA TOUR 2K25.</p><h3>Apr 2020 – Mar 2023 · EA Vancouver</h3><p>Content Designer · FIFA Mobile<br>I shipped 30+ live events and limited-time modes, designed store rotations and tuned the game economy.</p>"+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','LinkedIn'))
 const previews={"fifa":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-main-chapter.jpg","adventurePath":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","neonPad":"https://i.ytimg.com/vi/mRMk2Al0ges/sddefault.jpg","matchday":"https://www.fifamobileguide.com/wp-content/uploads/2021/07/fifa-mobile-21-national-heroes-matchday.jpg","neonRewards":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-rewards.jpg","church":"media/axis-woa.webp","golf":"https://i.ytimg.com/vi/orq1ndOuNBQ/maxres3.jpg","pga-rings":"https://i.ytimg.com/vi/orq1ndOuNBQ/maxres2.jpg"}
 function picture(id){if(previews[id])return '<img alt="" referrerpolicy="no-referrer" src="'+previews[id]+'">';return '<img alt="" src="media/card-'+id+'.webp'+(id==='cat'?'?v=split1':id==='sphere'?'?v=stocks1':'')+'">'}
 if(home){

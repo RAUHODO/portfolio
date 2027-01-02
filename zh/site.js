@@ -44,7 +44,7 @@ const projects=[
 ]
 $('header').innerHTML=`<a class="logo" href="index.html" aria-label="返回 Alexander Luo 的主页"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor"><path d="M21 6A27 27 0 1 0 43 6M14 15Q1 31 14 48M50 15Q63 31 50 48" stroke-width=".9"/><path fill="currentColor" stroke="none" d="M9 46L15 44 29 10 42 44 46 46H31L35 44 31 34H21L17 44 22 46ZM22 31H30L26 20ZM36 10H48L44 12V39H52L56 32 54 41H40V12ZM32 0L34 5 32 10 30 5ZM32 51L35 56 32 64 29 56Z" fill-rule="evenodd"/></svg></a>
 <nav><a class="active" href="${home?'#work':'index.html#work'}">作品</a><button id="resume">简历</button>${external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','领英')}<button id="contact">联系我 ${arrow}</button></nav>`
-$('footer').innerHTML='<span>© 2026 Alexander Luo</span><button id="top">回到顶部 '+arrow+'</button>'
+$('footer').innerHTML='<span>© '+new Date().getFullYear()+' Alexander Luo</span><button id="top">回到顶部 '+arrow+'</button>'
 if(home||document.body.classList.contains('case-fifa'))$('footer').insertAdjacentHTML('beforeend','<small class="notice">本站未获 EA 或其许可方认可，与双方均无关联。</small>')
 if(home){
  const nav=$('header nav')
@@ -80,7 +80,7 @@ function modal(title,body,kind=''){
  dialog.scrollTop=0
 }
 $('#contact').onclick=()=>modal('联系我','<p>Alexander Luo · 游戏与关卡策划</p><a href="mailto:rauhodo@gmail.com">rauhodo@gmail.com '+arrow+'</a>')
-$('#resume').onclick=()=>modal('简历','<p>Alexander Luo · 游戏与关卡策划</p><h3>2024 – 2026 · HB Studios / 2K</h3><p>游戏策划 ·《PGA TOUR 2K》系列<br>负责挑战任务、经典赛事场景和任务系统的策划。</p><h3>2020 – 2023 · EA 温哥华工作室</h3><p>内容策划 ·《FIFA Mobile》<br>参与策划并上线 30 多项运营活动和限时模式。</p>'+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','领英'))
+$('#resume').onclick=()=>modal('简历',"<p>Alexander Luo · 游戏与关卡策划<br>6 年以上游戏行业经验</p><h3>2024.03 – 2026.09 · HB Studios / 2K</h3><p>游戏策划 ·《PGA TOUR 2K》系列<br>我为系列策划了 75 项以上的挑战任务，将泰格·伍兹的生涯名场面做成可玩关卡，并设计了《PGA TOUR 2K25》的任务框架。</p><h3>2020.04 – 2023.03 · EA 温哥华工作室</h3><p>内容策划 ·《FIFA Mobile》<br>我参与策划并上线了 30 多项运营活动和限时模式，还负责商店商品轮换设计和游戏经济调优。</p>"+external('https://www.linkedin.com/in/alexander-luo-2b1b72165/','领英'))
 const previews={"fifa":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-main-chapter.jpg","adventurePath":"https://i.ytimg.com/vi/5jWw0PpoUQU/maxres1.jpg","neonPad":"https://i.ytimg.com/vi/mRMk2Al0ges/sddefault.jpg","matchday":"https://www.fifamobileguide.com/wp-content/uploads/2021/07/fifa-mobile-21-national-heroes-matchday.jpg","neonRewards":"https://www.fifamobileguide.com/wp-content/uploads/2022/09/fifa-mobile-22-neon-nights-rewards.jpg","church":"../media/axis-woa.webp","golf":"https://i.ytimg.com/vi/orq1ndOuNBQ/maxres3.jpg","pga-rings":"https://i.ytimg.com/vi/orq1ndOuNBQ/maxres2.jpg"}
 function picture(id){if(previews[id])return '<img alt="" referrerpolicy="no-referrer" src="'+previews[id]+'">';return '<img alt="" src="../media/card-'+id+'.webp'+(id==='cat'?'?v=split1':id==='sphere'?'?v=stocks1':'')+'">'}
 if(home){
