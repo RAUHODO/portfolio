@@ -1,0 +1,44 @@
+.language,header nav>a.language:not(.active){
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;
+ color:var(--lime);font:650 13px/1.4 Manrope,"PingFang SC","Microsoft YaHei",sans-serif;
+ white-space:nowrap;flex:none;letter-spacing:.04em;
+}
+.language svg{width:16px;height:16px;flex:none}
+.toolbar .language{order:2}
+.toolbar .language+.toggle{border-left:1px solid var(--edge);padding-left:clamp(8px,1.15vw,19px)}
+.toolbar a.language:hover,header nav>a.language:not(.active):hover{color:var(--cream)}
+html:lang(zh){--cjk:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--song:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
+html:lang(zh) body{font-family:Manrope,var(--cjk)}
+html:lang(zh) :is(.title h1,h2,.card strong,.atlas nav .node,.atlas nav #contact,.watchtext strong,#inside h3){font-family:Book,Georgia,var(--song)}
+html:lang(zh) :is(.title h1,h2,.card strong,.watchtext strong){letter-spacing:normal;line-height:1.17}
+html:lang(zh) .bio p{font-family:Manrope,var(--cjk);letter-spacing:.16em}
+html:lang(zh) .copy ul{line-height:1.8}
+html:lang(zh) .copy li:before{top:.72em}
+html:lang(zh) :is(.copy li,.mission-intro p,.hall-views p){line-break:strict;text-wrap:pretty}
+html:lang(zh) :is(.watchtext small,.card small,.links a,.process-note,.node span){letter-spacing:.02em}
+html:lang(zh) .sheets button{white-space:nowrap}
+@media(max-width:720px){
+ .toolbar .language{min-height:38px}
+ header nav{gap:clamp(8px,3.5vw,16px)}
+ header nav>a.language:not(.active){font-size:12px;gap:4px}
+ .toolbar .language+.toggle{padding-left:6px}
+ html:lang(zh) .bio p{font-size:clamp(12px,3.35vw,15px)}
+ html:lang(zh) .sub{font-size:clamp(12px,3.5vw,15px)}
+ html:lang(zh) .copy h2{font-size:clamp(25px,7vw,31px)}
+ html:lang(zh) .sheets button{padding:0 9px}
+}
+@media(max-width:420px){
+ .toolbar{gap:7px}
+ .toolbar .language{font-size:12px;gap:4px}
+ .toolbar .language svg{width:14px;height:14px}
+ .toggle button{padding:8px}
+}
+@media(max-width:365px){
+ .toolbar{gap:5px}
+ .toolbar .language+.toggle{padding-left:3px}
+ .toggle button{padding:6px}
+ .language svg{display:none}
+ .language,header nav>a.language:not(.active){min-width:30px}
+ header nav{gap:8px}
+ header #contact{padding:6px}
+}

@@ -183,3 +183,61 @@ if($('.screen')){
  document.addEventListener('fullscreenchange',()=>button.setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Expand video'))
 }
 
+
+// Leave the original watch links usable for file previews, modified clicks and no JS.
+if (location.protocol === 'https:' || location.protocol === 'http:') {
+ const chinese = document.documentElement.lang.startsWith('zh')
+ const clean = text => text.replace(/^▶\s*/, '').replace(/\s*·\s*\d+:\d+\s*$/, '').trim()
+ const clock = seconds => [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':')
+ for (const link of all('main a[href^="https://www.youtube.com/watch?"]')) {
+  const watch = new URL(link.href)
+  const id = watch.searchParams.get('v')
+  const cue = watch.searchParams.get('t') || '0'
+  if (!/^[\w-]{11}$/.test(id) || !/^\d+s?$/.test(cue)) continue
+  const start = parseInt(cue, 10)
+  const heading = link.querySelector('.watchtext strong') || link.querySelector('.watchtext small')
+  const name = clean((heading || link).textContent)
+  const credit = clean(link.querySelector('.watchtext small:last-of-type')?.textContent || $('main h1').textContent)
+  const caption = [credit, start && clock(start)].filter(Boolean).join(' · ')
+  link.setAttribute('aria-haspopup', 'dialog')
+  link.classList.add('film-link')
+  const arrowIcon = link.querySelector('.arrow')
+  if (link.classList.contains('watch')) arrowIcon?.remove()
+  else if (arrowIcon) arrowIcon.innerHTML = '<path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/>'
+  link.addEventListener('click', event => {
+   if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+   event.preventDefault()
+   const url = new URL('https://www.youtube-nocookie.com/embed/' + id)
+   url.searchParams.set('autoplay', '1')
+   url.searchParams.set('playsinline', '1')
+   url.searchParams.set('hl', chinese ? 'zh-CN' : 'en')
+   if (start) url.searchParams.set('start', start)
+
+   const title = document.createElement('h2')
+   title.id = 'modalTitle'
+   title.textContent = name
+   const frame = document.createElement('iframe')
+   frame.title = name + ' · ' + caption
+   frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
+   frame.allowFullscreen = true
+   frame.referrerPolicy = 'strict-origin-when-cross-origin'
+   frame.src = url.href
+   const info = document.createElement('div')
+   info.className = 'film-info'
+   const source = document.createElement('span')
+   source.textContent = caption
+   const direct = document.createElement('a')
+   direct.href = watch.href
+   direct.target = '_blank'
+   direct.rel = 'noopener noreferrer'
+   direct.innerHTML = 'Watch on YouTube' + arrow
+   info.append(source, direct)
+   dialog.className = 'film-view'
+   $('#inside').replaceChildren(title, frame, info)
+   dialog.addEventListener('close', () => link.focus({preventScroll:true}), {once:true})
+   // The shared dialog pauses local clips while open and removes the iframe on close.
+   dialog.showModal()
+   dialog.scrollTop = 0
+  })
+ }
+}

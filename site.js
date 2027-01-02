@@ -1,3 +1,4 @@
+const languageLink=document.getElementById('locale')
 const $=s=>document.querySelector(s)
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const home=!!$('.wall')
@@ -158,3 +159,17 @@ if(home){
   $('#list').setAttribute('aria-pressed',id==='list')
  }
 }
+
+// Both languages are static pages. Relative links also work from a local folder.
+if(!home)$('header nav').append(languageLink)
+const otherEdition=languageLink.getAttribute('href')
+function syncEdition(){
+ const list=home&&$('.wall').classList.contains('rows')
+ languageLink.href=otherEdition+(list?'?view=list':'')+location.hash
+}
+if(home){
+ if(new URLSearchParams(location.search).get('view')==='list')$('#list').click()
+ $('.toggle').addEventListener('click',syncEdition)
+}
+addEventListener('hashchange',syncEdition)
+syncEdition()

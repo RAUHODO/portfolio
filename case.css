@@ -182,3 +182,28 @@ img[src$="cat-pencils.webp"]{filter:contrast(1.3) brightness(1.03)}
  .pager>button:first-child:hover{transform:translateX(-3px)}
  .pager>button:last-child:hover{transform:translateX(3px)}
 }
+
+.links .film-link .arrow{height:.86em;width:.86em}
+.watch.film-link.unavailable:before{content:'Play video'}
+html:lang(zh) .watch.film-link.unavailable:before{content:'播放视频'}
+dialog.film-view{
+ width:min(96vw,1120px,calc((100dvh - 116px)*16/9 + 24px));
+ min-width:min(96vw,340px);max-width:96vw;max-height:98dvh;
+ background:#08151d;overscroll-behavior:contain
+}
+.film-view .close{top:4px;right:6px}
+.film-view #inside{padding:0 12px}
+.film-view #inside #modalTitle{
+ display:flex;align-items:center;min-height:48px;padding-block:7px;
+ font:600 clamp(14px,1.3vw,18px)/1.35 Manrope,system-ui,sans-serif;letter-spacing:0
+}
+.film-view iframe{width:100%;aspect-ratio:16/9;min-height:200px;display:block;border:0;background:#000}
+.film-info{display:flex;align-items:center;justify-content:space-between;gap:0 10px;min-height:46px;
+ color:var(--muted);font-size:clamp(12px,1vw,15px);line-height:1.4}
+.film-info a{display:inline-flex;align-items:center;white-space:nowrap;min-height:42px;font-weight:600}
+.film-view #inside a:hover{color:var(--cream)}
+@media(max-width:520px){
+ .film-view #inside{padding-inline:0}
+ .film-view #modalTitle,.film-info{padding-left:11px}
+ .film-info{padding-right:10px}
+}
